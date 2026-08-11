@@ -4,7 +4,7 @@ Tags:              icon, gutenberg, icon block, icon picker, acf
 Requires at least: 6.5
 Tested up to:      7.0
 Requires PHP:      7.4
-Stable tag:        1.2.3
+Stable tag:        1.2.4
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -86,6 +86,8 @@ The icon search itself only works for logged-in users who can already edit posts
 3. The ACF Icon Picker being used for a custom Subjects taxonomy.
 
 == Changelog ==
+= 1.2.4 =
+* Fix CSS bug with icon list on Safari iOS 
 = 1.2.3 = 
 * Update screenshots and readme
 * Minor CSS updates 

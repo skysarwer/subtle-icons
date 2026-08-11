@@ -430,6 +430,11 @@ div:has(> .sbtl-priority-styles-panel) {
 		flex: 1 1 auto;
 	}
 
+	.components-toggle-control {
+		position: absolute;
+		right: 2em;
+	}
+
 	// Toggle-only rows (no children) mirror the collapse button's padding
 	// so the title text lines up with collapsible siblings.
 	.sbtl-toggleable-panel__label {

@@ -28,6 +28,10 @@ ul {
 		list-style-position: inside;
 	}*/
 
+	&:has(> li > .sbtl-icon-region > .sbtl-icon) {
+		list-style-type: none;
+	}
+
 	.sbtl-icon-region {
 
 		> div {
