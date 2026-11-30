@@ -310,7 +310,10 @@ function sbtl_handle_search( $terms, $collections_str, $page, $per_page ) {
 		// Deduplicate while preserving order.
 		$all_icons = array_values( array_unique( $all_icons ) );
 
-		set_transient( $cache_key, $all_icons, SBTL_SEARCH_CACHE_TTL );
+		// Don't cache partial/empty results from upstream failures.
+		if ( ! $had_errors ) {
+			set_transient( $cache_key, $all_icons, SBTL_SEARCH_CACHE_TTL );
+		}
 	}
 
 	$total  = count( $all_icons );
@@ -385,11 +388,13 @@ function sbtl_handle_browse( $active_collections, $page, $per_page ) {
 				}
 
 				$coll_icons = array_values( array_unique( $coll_icons ) );
-				set_transient(
-					$coll_cache_key,
-					$coll_icons,
-					SBTL_BROWSE_CACHE_TTL
-				);
+				if ( ! empty( $coll_icons ) ) {
+					set_transient(
+						$coll_cache_key,
+						$coll_icons,
+						SBTL_BROWSE_CACHE_TTL
+					);
+				}
 			}
 
 			foreach ( $coll_icons as $icon_name ) {
@@ -398,11 +403,13 @@ function sbtl_handle_browse( $active_collections, $page, $per_page ) {
 		}
 
 		// Cache the fully assembled + prefixed array.
-		set_transient(
-			$assembled_cache_key,
-			$full_collection_icons,
-			SBTL_BROWSE_CACHE_TTL
-		);
+		if ( ! $had_errors ) {
+			set_transient(
+				$assembled_cache_key,
+				$full_collection_icons,
+				SBTL_BROWSE_CACHE_TTL
+			);
+		}
 	}
 
 	$total = count( $full_collection_icons );

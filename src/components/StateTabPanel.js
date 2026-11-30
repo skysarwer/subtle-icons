@@ -37,6 +37,9 @@ const BASE_TABS = [
  * @param {Array}    [props.tabs]      Tab definitions. Defaults to Default / Hover / Open.
  * @param {Object}   [props.hasActive] Map of tab name → boolean. When true and the tab is
  *                                     not selected, a dot indicator is shown.
+ * @param {Function} [props.onSelect]  Optional. Called with the tab name whenever the
+ *                                     selected tab changes, for parents that need to
+ *                                     track which tab is active.
  * @param {Function} props.children    Render-prop `( tab ) => <ReactNode>`.
  */
 export default function StateTabPanel( {
@@ -44,16 +47,24 @@ export default function StateTabPanel( {
 	ariaLabel,
 	tabs = BASE_TABS,
 	hasActive = {},
+	onSelect,
 	children,
+	className,
 } ) {
 	const [ selected, setSelected ] = useState( tabs[ 0 ]?.name );
+
+	const selectTab = ( tabName ) => {
+		setSelected( tabName );
+		onSelect?.( tabName );
+	};
 
 	useEffect( () => {
 		if ( tabs.some( ( tab ) => tab.name === selected ) ) {
 			return;
 		}
 
-		setSelected( tabs[ 0 ]?.name );
+		selectTab( tabs[ 0 ]?.name );
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ selected, tabs ] );
 
 	const tabsWithDots = tabs.map( ( tab ) => ( {
@@ -78,9 +89,9 @@ export default function StateTabPanel( {
 			__nextHasNoMarginBottom
 		>
 			<TabPanel
-				className="sbtl-minimal-tabs"
+				className={ `sbtl-minimal-tabs ${ className || '' }` }
 				tabs={ tabsWithDots }
-				onSelect={ setSelected }
+				onSelect={ selectTab }
 			>
 				{ children }
 			</TabPanel>

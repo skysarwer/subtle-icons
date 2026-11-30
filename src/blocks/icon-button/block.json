@@ -8,7 +8,7 @@
 	"category": "sbtl",
 	"description": "Prompt visitors to take action with an interactive button that supports leading and trailing icons.",
 	"keywords": [ "link", "button", "icon" ],
-	"textdomain": "sbtl",
+	"textdomain": "subtle-icons",
 	"attributes": {
 		"tagName": {
 			"type": "string",
@@ -38,6 +38,10 @@
 			"source": "rich-text",
 			"selector": ".wp-block-button__link-text",
 			"role": "content"
+		},
+		"hideText": {
+			"type": "boolean",
+			"default": false
 		},
 		"linkTarget": {
 			"type": "string",

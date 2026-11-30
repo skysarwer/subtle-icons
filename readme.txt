@@ -2,9 +2,9 @@
 Contributors:      evanworks
 Tags:              icon, gutenberg, icon block, icon picker, acf
 Requires at least: 6.5
-Tested up to:      7.1
+Tested up to:      7.2
 Requires PHP:      7.4
-Stable tag:        1.2.5
+Stable tag:        1.3.0
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -86,6 +86,11 @@ The icon search itself only works for logged-in users who can already edit posts
 3. The ACF Icon Picker being used for a custom Subjects taxonomy.
 
 == Changelog ==
+= 1.3.0 =
+* Improved performance and enforced z-index in the icon picker component
+* Update default padding for Icon Button link style
+* General improvements in the editor admin
+* Testing & QA for WordPress version 7.2
 = 1.2.5 =
 * Testing & QA for WordPress version 7.1
 = 1.2.4 =

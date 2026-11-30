@@ -5,6 +5,7 @@ export type IconButtonAttributes = {
 	url?: string; // Inherited from core/button block schema; saved to the <a href="..."> attribute when tagName is 'a'
 	title?: string; // Inherited from core/button block schema; saved to the <a>/<button> title attribute
 	text?: string; // Inherited from core/button block schema; saved as rich text content inside [.wp-block-button__link-text]
+	hideText?: boolean; // Icon-only mode; only applies when an icon is present. Adds [.sbtl-visually-hidden] to [.wp-block-button__link-text] and [.has-hidden-text] to the block root, so `text` remains the accessible name
 	linkTarget?: string; // Inherited from core/button block schema; saved to the <a target="..."> attribute
 	rel?: string; // Inherited from core/button block schema; saved to the <a rel="..."> attribute
 	placeholder?: string; // Inherited from core/button block schema; editor-only placeholder for the button label field

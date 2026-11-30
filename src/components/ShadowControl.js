@@ -136,6 +136,27 @@ const splitShadowLayers = ( value ) => {
 	return layers;
 };
 
+const normalizePresetSetting = ( presetSetting ) => {
+	if ( Array.isArray( presetSetting ) ) {
+		return presetSetting;
+	}
+
+	if ( ! presetSetting || typeof presetSetting !== 'object' ) {
+		return EMPTY_ARRAY;
+	}
+
+	const {
+		default: defaultPresets = EMPTY_ARRAY,
+		theme = EMPTY_ARRAY,
+		custom = EMPTY_ARRAY,
+	} = presetSetting;
+
+	return [ ...defaultPresets, ...theme, ...custom ];
+};
+
+const hasPresets = ( presets ) =>
+	Array.isArray( presets ) && presets.length > 0;
+
 /**
  * Resolve a shadow value to a raw (parseable) string.
  * - var(--prop, fallback)  → extracts the fallback
@@ -184,8 +205,19 @@ const ShadowControl = ( {
 	help = '',
 	defaultValue,
 } ) => {
-	const [ shadowSettings ] = useSettings( 'shadow' );
-	const shadowPresets = useShadowPresets( { shadow: shadowSettings } );
+	const [ shadowSettings, localShadowPresets, colorPresets ] = useSettings(
+		'shadow',
+		'shadow.presets',
+		'color.palette'
+	);
+	const shadowPresets = useShadowPresets( {
+		shadow: shadowSettings,
+		localPresets: localShadowPresets,
+	} );
+	const colors = useMemo(
+		() => normalizePresetSetting( colorPresets ),
+		[ colorPresets ]
+	);
 	const [ isPopoverVisible, setIsPopoverVisible ] = useState( false );
 	const [ viewMode, setViewMode ] = useState( 'presets' );
 	const [ shadowLayers, setShadowLayers ] = useState( EMPTY_ARRAY );
@@ -580,6 +612,7 @@ const ShadowControl = ( {
 															clearable={ false }
 															enableAlpha
 															__experimentalIsRenderedInSidebar
+															colors={ colors }
 															value={
 																layer.color
 															}
@@ -775,9 +808,7 @@ const ShadowControl = ( {
 
 export function useShadowPresets( settings ) {
 	return useMemo( () => {
-		if ( ! settings?.shadow ) {
-			return EMPTY_ARRAY;
-		}
+		const localPresets = normalizePresetSetting( settings?.localPresets );
 
 		const defaultPresetsEnabled = settings?.shadow?.defaultPresets;
 		const {
@@ -790,6 +821,14 @@ export function useShadowPresets( settings ) {
 			slug: 'unset',
 			shadow: 'none',
 		};
+
+		if ( hasPresets( localPresets ) ) {
+			return [ unsetShadow, ...localPresets ];
+		}
+
+		if ( ! settings?.shadow ) {
+			return EMPTY_ARRAY;
+		}
 
 		const shadowPresets = [
 			...( ( defaultPresetsEnabled && defaultShadows ) || EMPTY_ARRAY ),

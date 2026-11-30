@@ -17,6 +17,9 @@ import {
 	Popover,
 	ToolbarButton,
 	Button,
+	Notice,
+	TextControl,
+	ToggleControl,
 	__experimentalToggleGroupControl as ToggleGroupControl,
 	__experimentalToggleGroupControlOption as ToggleGroupControlOption,
 	__experimentalToggleGroupControlOptionIcon as ToggleGroupControlOptionIcon,
@@ -27,6 +30,7 @@ import {
 import { useMergeRefs } from '@wordpress/compose';
 import { __ } from '@wordpress/i18n';
 import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
+import { create, toHTMLString } from '@wordpress/rich-text';
 import {
 	link,
 	linkOff,
@@ -220,10 +224,16 @@ function WidthPanel( { selectedWidth, setAttributes } ) {
 	);
 }
 
-export default function Edit( { attributes, setAttributes, isSelected } ) {
+export default function Edit( {
+	attributes,
+	setAttributes,
+	isSelected,
+	clientId,
+} ) {
 	const { setClean, setNested } = useBlockAttributes(
 		attributes,
-		setAttributes
+		setAttributes,
+		clientId
 	);
 	const {
 		tagName,
@@ -232,6 +242,7 @@ export default function Edit( { attributes, setAttributes, isSelected } ) {
 		placeholder,
 		rel,
 		text,
+		hideText,
 		url,
 		width,
 		leadingIcon,
@@ -300,6 +311,14 @@ export default function Edit( { attributes, setAttributes, isSelected } ) {
 		leadingIconOptions.toggleIcon ||
 		trailingIconOptions.toggleIcon
 	);
+	// Mirrors save(): hidden text only applies while an icon is present.
+	const isTextHidden = !! hideText && hasAnyIcon;
+	// `text` may be a string or RichTextData; both stringify to HTML.
+	const plainText = useMemo(
+		() => create( { html: text ? text.toString() : '' } ).text,
+		[ text ]
+	);
+	const hasText = plainText.trim() !== '';
 	const iconLayoutValue = getIconLayoutValue( iconLayout );
 	const buttonAppearanceStateClasses = getButtonAppearanceStateClassNames(
 		normalizedStateAppearance
@@ -341,7 +360,8 @@ export default function Edit( { attributes, setAttributes, isSelected } ) {
 		'sbtl-icon-button',
 		width && 'has-custom-width',
 		width && `wp-block-button__width-${ width }`,
-		getIconRootClassName( iconLayoutValue, hasAnyIcon )
+		getIconRootClassName( iconLayoutValue, hasAnyIcon ),
+		isTextHidden && 'has-hidden-text'
 	);
 	const blockProps = useBlockProps( {
 		ref: useMergeRefs( [ setPopoverAnchor, wrapperRef ] ),
@@ -495,6 +515,9 @@ export default function Edit( { attributes, setAttributes, isSelected } ) {
 					rel={ isButtonTag ? undefined : rel }
 					type={ isButtonTag ? type || 'button' : undefined }
 					role={ isButtonTag ? 'button' : 'link' }
+					aria-label={
+						isTextHidden && hasText ? plainText : undefined
+					}
 					tabIndex={ 0 }
 					style={ buttonStyle }
 					onClick={ ( event ) => {
@@ -530,23 +553,26 @@ export default function Edit( { attributes, setAttributes, isSelected } ) {
 							'subtle-icons'
 						) }
 					/>
-					<RichText
-						ref={ richTextRef }
-						identifier="text"
-						tagName="span"
-						className="wp-block-button__link-text"
-						aria-label={ __( 'Button text', 'subtle-icons' ) }
-						placeholder={
-							placeholder || __( 'Add text…', 'subtle-icons' )
-						}
-						value={ text }
-						onChange={ ( value ) =>
-							setAttributes( {
-								text: removeAnchorTags( value ),
-							} )
-						}
-						withoutInteractiveFormatting
-					/>
+					{ /* In icon-only mode the label is edited in the sidebar, not inline. */ }
+					{ ! isTextHidden && (
+						<RichText
+							ref={ richTextRef }
+							identifier="text"
+							tagName="span"
+							className="wp-block-button__link-text"
+							aria-label={ __( 'Button text', 'subtle-icons' ) }
+							placeholder={
+								placeholder || __( 'Add text…', 'subtle-icons' )
+							}
+							value={ text }
+							onChange={ ( value ) =>
+								setAttributes( {
+									text: removeAnchorTags( value ),
+								} )
+							}
+							withoutInteractiveFormatting
+						/>
+					) }
 					<IconSlot
 						icon={ trailingIcon }
 						toggleIcon={ trailingIconOptions.toggleIcon }
@@ -689,6 +715,66 @@ export default function Edit( { attributes, setAttributes, isSelected } ) {
 								/>
 							</ToggleGroupControl>
 						</HStack>
+					) }
+					{ hasAnyIcon && (
+						<div className="sbtl-icon-button__text-visibility">
+							<ToggleControl
+								label={ __(
+									'Show button text',
+									'subtle-icons'
+								) }
+								help={
+									isTextHidden
+										? __(
+												'Icon-only: the label is hidden visually but still read by screen readers.',
+												'subtle-icons'
+										  )
+										: __(
+												'Turn off for an icon-only button.',
+												'subtle-icons'
+										  )
+								}
+								checked={ ! hideText }
+								onChange={ ( showText ) =>
+									setAttributes( { hideText: ! showText } )
+								}
+							/>
+							{ isTextHidden && ! hasText && (
+								<Notice
+									status="warning"
+									isDismissible={ false }
+								>
+									{ __(
+										'Icon-only buttons need a label for screen reader users.',
+										'subtle-icons'
+									) }
+								</Notice>
+							) }
+							{ isTextHidden && (
+								<TextControl
+									label={ __(
+										'Button label',
+										'subtle-icons'
+									) }
+									help={ __(
+										'Describe what the button does, e.g. “Open menu”.',
+										'subtle-icons'
+									) }
+									value={ plainText }
+									onChange={ ( nextLabel ) =>
+										// Escape as rich text; RichText.Content outputs raw HTML.
+										setAttributes( {
+											text: toHTMLString( {
+												value: create( {
+													text: nextLabel,
+												} ),
+											} ),
+										} )
+									}
+									__next40pxDefaultSize
+								/>
+							) }
+						</div>
 					) }
 				</PanelBody>
 				{ ( leadingIcon ||

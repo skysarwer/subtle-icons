@@ -25,6 +25,7 @@ const IconPickerPage = memo(
 	} ) => {
 		const [ icons, setIcons ] = useState( [] );
 		const [ status, setStatus ] = useState( 'idle' ); // idle | loading | success | error
+		const [ attempt, setAttempt ] = useState( 0 );
 
 		useEffect( () => {
 			if ( ! isVisible || status !== 'idle' ) {
@@ -51,7 +52,7 @@ const IconPickerPage = memo(
 				} );
 
 			return () => controller.abort();
-		}, [ isVisible, searchQuery, pageIndex, queryParam ] );
+		}, [ isVisible, searchQuery, pageIndex, queryParam, attempt ] ); // eslint-disable-line react-hooks/exhaustive-deps
 
 		const renderContent = () => {
 			if ( status === 'error' ) {
@@ -71,7 +72,10 @@ const IconPickerPage = memo(
 						<Button
 							isSmall
 							variant="secondary"
-							onClick={ () => setStatus( 'idle' ) }
+							onClick={ () => {
+								setStatus( 'idle' );
+								setAttempt( ( n ) => n + 1 );
+							} }
 						>
 							{ __( 'Retry', 'subtle-icons' ) }
 						</Button>

@@ -7,6 +7,11 @@
 	max-height: 90vh;
 }
 
+// Enforce z-index for overlay
+.components-modal__screen-overlay.sbtl-icon-picker-modal-overlay {
+    z-index: 100005 !important;
+}
+
 .sbtl-icon-picker-modal .components-modal__content {
 	padding: 0;
 	display: flex;

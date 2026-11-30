@@ -21,7 +21,7 @@
 		//background-color: transparent;
 		border-width: 0;
 		color: inherit;
-		padding-inline: 0.5em;
+		padding-inline: 0;
 		box-shadow: none;
 
 		&:hover {
@@ -218,6 +218,39 @@
 
 		&.has-custom-width.has-icon-layout-horizontal .has-text-align-left .sbtl-trailing-icon {
 			margin-left: auto;
+		}
+
+		// Icon-only label: hidden visually, but still the button's accessible name.
+		.sbtl-visually-hidden {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			margin: -1px;
+			padding: 0;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+			border: 0;
+		}
+
+		// Icon-only mode: drop the icon/text gaps so the icon sits centered; keep spacing between two icons.
+		&.has-hidden-text {
+
+			.wp-block-button__link {
+				position: relative;
+			}
+
+			.sbtl-icon-region {
+				margin: 0;
+			}
+
+			&.has-icon-layout-horizontal .sbtl-leading-icon ~ .sbtl-trailing-icon {
+				margin-inline-start: var(--sbtl-button-icon-gap, 0.5em);
+			}
+
+			&.has-icon-layout-vertical .sbtl-leading-icon ~ .sbtl-trailing-icon {
+				margin-block-start: var(--sbtl-button-icon-gap, 0.5em);
+			}
 		}
 
 		.sbtl-icon {

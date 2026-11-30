@@ -37,7 +37,7 @@
 			"label": "Rounded"
 		}
 	],
-	"textdomain": "sbtl",
+	"textdomain": "subtle-icons",
 	"attributes": {
 		"iconMarkup": {
 			"type": "string",

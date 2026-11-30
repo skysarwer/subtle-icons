@@ -43,7 +43,8 @@ const IconPickerModal = ( {
 	const [ customCollection, setCustomCollection ] = useState( 'lucide' );
 	const [ availableCollections, setAvailableCollections ] = useState( [] );
 
-	const [ totalPages, setTotalPages ] = useState( 0 );
+	// Tagged with the query it belongs to, so a stale count never renders for a new query.
+	const [ searchPages, setSearchPages ] = useState( { key: '', count: 0 } );
 	const [ activePage, setActivePage ] = useState( 1 );
 
 	// In-memory icon list for browse mode (fetched once, cached at module scope).
@@ -78,6 +79,10 @@ const IconPickerModal = ( {
 	} else if ( filterMode === 'all' ) {
 		queryParam = `&collections=all`;
 	}
+
+	const searchKey = `${ debouncedQuery }|${ queryParam }`;
+	const isSearchPending = ! isBrowse && searchPages.key !== searchKey;
+	const totalPages = ! isBrowse && ! isSearchPending ? searchPages.count : 0;
 
 	// Auto-reset 'all' filter when returning to browse mode
 	useEffect( () => {
@@ -119,7 +124,8 @@ const IconPickerModal = ( {
 	// Prefetch browse data and warm the Iconify bundle on first mount,
 	// so the cache is populated before the user opens the modal.
 	useEffect( () => {
-		const CACHE_KEY = 'browse_all';
+		// Must match the browse-mode key built below for the default filter.
+		const CACHE_KEY = 'browse_all_default_lucide';
 		if ( getCachedIcons( CACHE_KEY ) || isInflight( CACHE_KEY ) ) {
 			return;
 		}
@@ -132,9 +138,10 @@ const IconPickerModal = ( {
 					// so @iconify/react has the SVG data ready before the grid renders.
 					loadIcons( [ response.icons[ 0 ] ] );
 				}
+				unmarkInflight( CACHE_KEY );
 			} )
-			.catch( () => {} )
-			.finally( () => unmarkInflight( CACHE_KEY ) );
+			// Stay marked on failure so every mounted instance doesn't re-fire; opening the modal still refetches.
+			.catch( () => {} );
 	}, [] ); // eslint-disable-line react-hooks/exhaustive-deps
 
 	// Seed normalized selection from props on each modal open.
@@ -184,8 +191,8 @@ const IconPickerModal = ( {
 
 	// Initial Load / Search Change
 	useEffect( () => {
+		let ignore = false;
 		const fetchInitialMetadata = async () => {
-			setTotalPages( 0 );
 			setAllIcons( [] );
 			setActivePage( 1 );
 			setVisiblePages( new Set( [ 1 ] ) );
@@ -200,9 +207,6 @@ const IconPickerModal = ( {
 
 					if ( cached ) {
 						setAllIcons( cached );
-						setTotalPages(
-							Math.ceil( cached.length / ICONS_PER_PAGE )
-						);
 						setIsInitialLoading( false );
 						return;
 					}
@@ -213,14 +217,14 @@ const IconPickerModal = ( {
 					const response = await apiFetch( {
 						path: `/subtle-icons/v1/icons?page=1&per_page=99999${ queryParam }`, // Arbitrary high number or ignored by server
 					} );
+					if ( ignore ) {
+						return;
+					}
 
-					if ( response && response.icons ) {
+					if ( Array.isArray( response?.icons ) ) {
 						const icons = response.icons;
 						setCachedIcons( cacheKey, icons );
 						setAllIcons( icons );
-						setTotalPages(
-							Math.ceil( icons.length / ICONS_PER_PAGE )
-						);
 					}
 				}
 				// BRANCH B: SEARCH MODE (Server-side Pagination)
@@ -231,16 +235,24 @@ const IconPickerModal = ( {
 							debouncedQuery
 						) }&page=1&per_page=${ ICONS_PER_PAGE }${ queryParam }`,
 					} );
-					if ( response ) {
-						setTotalPages( response.total_pages || 0 );
+					if ( response && ! ignore ) {
+						setSearchPages( {
+							key: searchKey,
+							count: response.total_pages || 0,
+						} );
 					}
 				}
 			} catch ( error ) {
+				if ( ignore ) {
+					return;
+				}
 				// eslint-disable-next-line no-console
 				console.error( 'Error fetching metadata:', error );
-				setTotalPages( 0 );
+				setSearchPages( { key: searchKey, count: 0 } );
 			} finally {
-				setIsInitialLoading( false );
+				if ( ! ignore ) {
+					setIsInitialLoading( false );
+				}
 			}
 		};
 
@@ -251,6 +263,9 @@ const IconPickerModal = ( {
 
 			fetchInitialMetadata();
 		}
+		return () => {
+			ignore = true;
+		};
 	}, [
 		isOpen,
 		activeCategory,
@@ -258,6 +273,7 @@ const IconPickerModal = ( {
 		filterMode,
 		customCollection,
 		queryParam,
+		searchKey,
 	] );
 
 	const handleIconSelect = useCallback( ( icon ) => {
@@ -552,7 +568,7 @@ const IconPickerModal = ( {
 	} else {
 		let searchResultsContent;
 
-		if ( isInitialLoading && totalPages === 0 ) {
+		if ( ( isInitialLoading || isSearchPending ) && totalPages === 0 ) {
 			searchResultsContent = (
 				<div
 					style={ {

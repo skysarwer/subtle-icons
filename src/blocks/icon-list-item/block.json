@@ -7,7 +7,7 @@
 	"parent": [ "sbtl/icon-list" ],
 	"allowedBlocks": [ "sbtl/icon-list" ],
 	"description": "An individual item within an icon list.",
-	"textdomain": "sbtl",
+	"textdomain": "subtle-icons",
 	"attributes": {
 		"placeholder": {
 			"type": "string"

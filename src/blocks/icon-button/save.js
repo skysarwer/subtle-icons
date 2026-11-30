@@ -32,6 +32,7 @@ export default function save( { attributes } ) {
 		linkTarget,
 		rel,
 		text,
+		hideText,
 		title,
 		url,
 		width,
@@ -72,6 +73,8 @@ export default function save( { attributes } ) {
 		leadingIconOptions.toggleIcon ||
 		trailingIconOptions.toggleIcon
 	);
+	// Without an icon, hidden text would leave an empty, unlabelled-looking button.
+	const isTextHidden = !! hideText && hasAnyIcon;
 	const normalizedStateAppearance = normalizedStateAppearanceInput;
 	const defaultAppearance = getDefaultAppearance( normalizedStateAppearance );
 	const buttonAppearanceStateClasses = getButtonAppearanceStateClassNames(
@@ -131,7 +134,8 @@ export default function save( { attributes } ) {
 		'sbtl-icon-button',
 		width && 'has-custom-width',
 		width && `wp-block-button__width-${ width }`,
-		getIconRootClassName( iconLayoutValue, hasAnyIcon )
+		getIconRootClassName( iconLayoutValue, hasAnyIcon ),
+		isTextHidden && 'has-hidden-text'
 	);
 	const savedBlockProps = useBlockProps.save( {
 		className: wrapperClasses,
@@ -159,7 +163,10 @@ export default function save( { attributes } ) {
 				/>
 				<RichText.Content
 					tagName="span"
-					className="wp-block-button__link-text"
+					className={ clsx(
+						'wp-block-button__link-text',
+						isTextHidden && 'sbtl-visually-hidden'
+					) }
 					value={ text }
 				/>
 				<IconSlot
